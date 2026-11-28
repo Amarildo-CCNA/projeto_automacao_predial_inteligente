@@ -4,7 +4,7 @@ Pipeline de Ciência de Dados, de ponta a ponta, para prever se uma sala está *
 
 Projeto Avaliativo do módulo único de **Integração de IA com Dados** (SCTEC Aperfeiçoar).
 
-**Autor:** Amarildo Xavier Marchi  
+**Autor:** Amarildo Xavier Marchi
 **Vídeo de apresentação:** [assistir no Google Drive](COLE-AQUI-O-LINK-DO-VIDEO)
 
 ![Pipeline do projeto](docs/pipeline.png)
@@ -24,15 +24,15 @@ Foram comparados dois classificadores supervisionados, **KNN** e **Árvore de De
 
 **Occupancy Detection Dataset** (UCI Machine Learning Repository), fornecida no enunciado como `occupancy_completo.csv`. São **20.560 leituras** (uma por minuto, de 02/02/2015 a 18/02/2015, 17 dias, incluindo dois fins de semana) e 7 colunas:
 
-| Coluna | Descrição |
-|---|---|
-| `date` | Data e hora da leitura (descartada antes da modelagem) |
-| `Temperature` | Temperatura (°C) |
-| `Humidity` | Umidade relativa do ar (%) |
-| `Light` | Luminosidade (lux) |
-| `CO2` | Concentração de CO<sub>2</sub> (ppm) |
+| Coluna            | Descrição                                                    |
+| ----------------- | -------------------------------------------------------------- |
+| `date`          | Data e hora da leitura (descartada antes da modelagem)         |
+| `Temperature`   | Temperatura (°C)                                              |
+| `Humidity`      | Umidade relativa do ar (%)                                     |
+| `Light`         | Luminosidade (lux)                                             |
+| `CO2`           | Concentração de CO<sub>2</sub> (ppm)                         |
 | `HumidityRatio` | Razão de umidade, calculada a partir de temperatura e umidade |
-| `Occupancy` | **Alvo**: 0 = desocupado (76,9%), 1 = ocupado (23,1%) |
+| `Occupancy`     | **Alvo**: 0 = desocupado (76,9%), 1 = ocupado (23,1%)    |
 
 O arquivo fica em `data/occupancy_completo.csv` (caminho relativo), exatamente como foi recebido.
 
@@ -48,25 +48,25 @@ O notebook (Fase 1) faz o diagnóstico e um **reparo documentado**: como os díg
 
 O notebook principal é `projeto_avaliativo_automacao_predial.ipynb`. Cada fase tem um cabeçalho próprio e um texto que justifica as decisões.
 
-| Fase | O que foi feito | Decisão principal |
-|---|---|---|
-| **1. EDA** | Diagnóstico e reparo do formato numérico, ordenação por data, dimensões, tipos, `describe()`, 5 gráficos e análise em texto | `Light` é o sinal mais forte (correlação de 0,92 com o alvo). Fins de semana têm zero ocupação |
-| **2. Data Prep** | Duplicatas, NaN, imputação, boxplots | Sem duplicatas e sem NaN. Imputação testada em uma cópia: **média** nas variáveis simétricas e **mediana** nas assimétricas. Outliers mantidos (dentro da faixa física dos sensores) |
-| **3. Feature Engineering** | Nova coluna `razao_co2_luz = CO2 / (Light + 1)` | O `+ 1` evita divisão por zero (62,1% das leituras têm `Light = 0`). Correlação de −0,58 com o alvo |
-| **4. Divisão** | `train_test_split` 80/20, `stratify=y`, `random_state=42` | Dividir **antes** de escalar, para evitar *data leakage* |
-| **5. Escalonamento** | `StandardScaler` só para o KNN | `fit_transform` apenas no treino e `transform` no teste. A árvore fica sem escala |
-| **6. Hiperparâmetros** | K do KNN e `max_depth` da árvore, com acurácia de treino e de teste | Escolha pela validação em blocos cronológicos dentro do treino, sem usar o teste |
-| **7. Avaliação** | Acurácia final no teste, relatório por classe, matrizes de confusão | Árvore de Decisão com `max_depth=1` |
+| Fase                             | O que foi feito                                                                                                                      | Decisão principal                                                                                                                                                                                       |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. EDA**                 | Diagnóstico e reparo do formato numérico, ordenação por data, dimensões, tipos, `describe()`, 5 gráficos e análise em texto | `Light` é o sinal mais forte (correlação de 0,92 com o alvo). Fins de semana têm zero ocupação                                                                                                   |
+| **2. Data Prep**           | Duplicatas, NaN, imputação, boxplots                                                                                               | Sem duplicatas e sem NaN. Imputação testada em uma cópia: **média** nas variáveis simétricas e **mediana** nas assimétricas. Outliers mantidos (dentro da faixa física dos sensores) |
+| **3. Feature Engineering** | Nova coluna `razao_co2_luz = CO2 / (Light + 1)`                                                                                    | O `+ 1` evita divisão por zero (62,1% das leituras têm `Light = 0`). Correlação de −0,58 com o alvo                                                                                             |
+| **4. Divisão**            | `train_test_split` 80/20, `stratify=y`, `random_state=42`                                                                      | Dividir **antes** de escalar, para evitar *data leakage*                                                                                                                                         |
+| **5. Escalonamento**       | `StandardScaler` só para o KNN                                                                                                    | `fit_transform` apenas no treino e `transform` no teste. A árvore fica sem escala                                                                                                                   |
+| **6. Hiperparâmetros**    | K do KNN e `max_depth` da árvore, com acurácia de treino e de teste                                                              | Escolha pela validação em blocos cronológicos dentro do treino, sem usar o teste                                                                                                                      |
+| **7. Avaliação**         | Acurácia final no teste, relatório por classe, matrizes de confusão                                                               | Árvore de Decisão com `max_depth=1`                                                                                                                                                                  |
 
 ### Resultados
 
 Acurácia no **conjunto de teste** (4.112 amostras), com a configuração escolhida sem olhar o teste:
 
-| Modelo | Configuração | Acurácia no teste | Erros | Ocupada vista como vazia |
-|---|---|---|---|---|
-| KNN | K = 25 | **98,83%** | 48 | 5 |
-| Árvore de Decisão | `max_depth` = 1 | **98,69%** | 54 | 9 |
-| Linha de base | sempre "desocupado" | 76,90% | 950 | 950 |
+| Modelo              | Configuração      | Acurácia no teste | Erros | Ocupada vista como vazia |
+| ------------------- | ------------------- | ------------------ | ----- | ------------------------ |
+| KNN                 | K = 25              | **98,83%**   | 48    | 5                        |
+| Árvore de Decisão | `max_depth` = 1   | **98,69%**   | 54    | 9                        |
+| Linha de base       | sempre "desocupado" | 76,90%             | 950   | 950                      |
 
 * Os dois modelos **empatam tecnicamente** (diferença de 6 amostras, dentro da margem de erro de ±0,17 p.p.).
 * **Veredito:** adotar a árvore podada. A regra aprendida é um único limiar de luz (`Light <= 388,17` lux ⇒ desocupado), não precisa de escalonamento, tem a melhor validação em blocos (98,98% contra 97,48% do KNN) e é fácil de auditar.
@@ -134,17 +134,17 @@ Todos os caminhos são relativos (`data/occupancy_completo.csv`). Não há camin
 * `develop`: concentra os merges enquanto o projeto é desenvolvido.
 * *Feature branches* saem da `develop`, uma por tarefa, e nenhuma foi excluída depois do pull request.
 
-| Branch | Objetivo |
-|---|---|
-| `feature/setup-projeto` | Estrutura inicial, `requirements.txt`, base de dados e carga |
-| `feature/fase-1-eda` | Análise exploratória e reparo do formato numérico |
-| `feature/fase-2-limpeza` | Limpeza e tratamento de dados |
-| `feature/fase-3-feature-engineering` | Nova variável `razao_co2_luz` |
-| `feature/fase-4-divisao` | Divisão treino/teste estratificada |
-| `feature/fase-5-escalonamento` | `StandardScaler` para o KNN |
-| `feature/fase-6-hiperparametros` | Ajuste de K e `max_depth` e análise de overfitting |
-| `feature/fase-7-avaliacao` | Acurácia final e veredito |
-| `feature/readme` | Documentação |
+| Branch                                  | Objetivo                                                       |
+| --------------------------------------- | -------------------------------------------------------------- |
+| `feature/setup-projeto`               | Estrutura inicial, `requirements.txt`, base de dados e carga |
+| `feature/fase_01_eda`                 | Análise exploratória e reparo do formato numérico           |
+| `feature/fase_02_limpeza`             | Limpeza e tratamento de dados                                  |
+| `feature/fase_03_feature_engineering` | Nova variável `razao_co2_luz`                               |
+| `feature/fase_04_divisao`             | Divisão treino/teste estratificada                            |
+| `feature/fase_05_escalonamento`       | `StandardScaler` para o KNN                                  |
+| `feature/fase_06_hiperparametros`     | Ajuste de K e `max_depth` e análise de overfitting          |
+| `feature/fase_07_avaliacao`           | Acurácia final e veredito                                     |
+| `feature/readme`                      | Documentação                                                 |
 
 Os commits são curtos e no imperativo (por exemplo, `implementa escalonamento do KNN com StandardScaler`).
 
