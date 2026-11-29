@@ -5,7 +5,7 @@ Pipeline de Ciência de Dados, de ponta a ponta, para prever se uma sala está *
 Projeto Avaliativo do módulo único de **Integração de IA com Dados** (SCTEC Aperfeiçoar).
 
 **Autor:** Amarildo Xavier Marchi
-**Vídeo de apresentação:** [assistir no Google Drive](COLE-AQUI-O-LINK-DO-VIDEO)
+**Vídeo de apresentação:** [assistir no Google Drive](https://drive.google.com/file/d/1Z02aUsoPy7QiGfLAwEvH-uWhNeuBmaIM/view?usp=sharing)
 
 ![Pipeline do projeto](docs/pipeline.png)
 
