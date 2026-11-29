@@ -97,7 +97,7 @@ Requisito: Python 3.12 (ou compatível com as versões do `requirements.txt`).
 
 ```bash
 # 1. Clonar o repositório
-git clone https://github.com/SEU-USUARIO/NOME-DO-REPOSITORIO.git
+git clone https://github.com/Amarildo-CCNA/projeto_automacao_predial_inteligente.git
 cd NOME-DO-REPOSITORIO
 
 # 2. Criar e ativar o ambiente virtual
